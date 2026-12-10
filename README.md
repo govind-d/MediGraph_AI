@@ -185,8 +185,9 @@ MediGraph_AI/
 ├── seed_demo.py               # demo account and sample data
 ├── requirements.txt
 ├── .env.example
+├── .streamlit/config.toml     # Streamlit theme tokens (kept in step with components.py)
 ├── frontend/
-│   ├── components.py          # theme CSS, cards, badges, graph rendering
+│   ├── components.py          # theme CSS, cards, badges, metric tiles, graph rendering
 │   ├── auth.py                # login / registration
 │   ├── dashboard.py
 │   ├── profiles.py            # profiles, allergies, conditions

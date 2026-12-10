@@ -4,7 +4,7 @@ from __future__ import annotations
 import streamlit as st
 
 from database import models
-from frontend.components import footer, hero, inject_css
+from frontend.components import esc, footer, hero, inject_css, section
 from utils.security import sanitize_text
 
 COMMON_ALLERGIES = ["penicillin", "amoxicillin", "sulfonamide", "nsaid", "aspirin", "ibuprofen",
@@ -19,7 +19,8 @@ def render(user, patient) -> None:
     inject_css()
     hero("Patient Profiles",
          "Add a profile per person, including family members. Allergies and conditions drive the "
-         "safety checks.")
+         "safety checks.",
+         eyebrow="Overview", icon="👥")
 
     profiles = models.list_profiles(user["id"])
     tab_manage, tab_new = st.tabs(["Manage profiles (%d)" % len(profiles), "Add a profile"])
@@ -123,16 +124,18 @@ def _profile_editor(profile) -> None:
 
 
 def _allergy_editor(profile) -> None:
-    st.markdown("**Known allergies**")
+    section("Known allergies", eyebrow="Drives the allergy check")
     allergies = models.list_allergies(profile["id"])
     if not allergies:
         st.caption("None recorded. Allergy checks can only run on what is recorded here.")
     for allergy in allergies:
         c1, c2 = st.columns([5, 1])
         c1.markdown(
-            "• **%s** — reaction: %s · severity: %s"
-            % (allergy["substance"], allergy.get("reaction") or "not recorded",
-               allergy.get("severity") or "unknown")
+            '<div class="mg-row" style="margin-bottom:4px"><div class="t">⚠️ %s</div>'
+            '<div class="s">Reaction: %s · severity: %s</div></div>'
+            % (esc(allergy["substance"]), esc(allergy.get("reaction") or "not recorded"),
+               esc(allergy.get("severity") or "unknown")),
+            unsafe_allow_html=True,
         )
         if c2.button("Remove", key="ral_%d" % allergy["id"]):
             models.delete_allergy(allergy["id"])
@@ -153,13 +156,18 @@ def _allergy_editor(profile) -> None:
 
 
 def _condition_editor(profile) -> None:
-    st.markdown("**Medical conditions**")
+    section("Medical conditions", eyebrow="Drives the condition check")
     conditions = models.list_conditions(profile["id"])
     if not conditions:
         st.caption("None recorded. Condition cautions can only run on what is recorded here.")
     for condition in conditions:
         c1, c2 = st.columns([5, 1])
-        c1.markdown("• **%s** — %s" % (condition["condition_name"], condition.get("status") or "active"))
+        c1.markdown(
+            '<div class="mg-row" style="margin-bottom:4px"><div class="t">🩺 %s</div>'
+            '<div class="s">Status: %s</div></div>'
+            % (esc(condition["condition_name"]), esc(condition.get("status") or "active")),
+            unsafe_allow_html=True,
+        )
         if c2.button("Remove", key="rc_%d" % condition["id"]):
             models.delete_condition(condition["id"])
             st.rerun()

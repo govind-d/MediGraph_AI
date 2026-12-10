@@ -7,14 +7,16 @@ import streamlit as st
 
 from backend import scheduler
 from database import models
-from frontend.components import footer, hero, inject_css, metric, require_patient
+from frontend.components import (esc, footer, hero, inject_css, metric, require_patient,
+                                 section)
 from utils.helpers import pretty_date
 
 
 def render(user, patient) -> None:
     inject_css()
     hero("Medication Schedule",
-         "Built only from the frequency and duration your prescription actually states.")
+         "Built only from the frequency and duration your prescription actually states.",
+         eyebrow="Care", icon="🗓️")
     if not require_patient(patient):
         footer()
         return
@@ -25,14 +27,16 @@ def render(user, patient) -> None:
     c1, c2, c3, c4 = st.columns(4)
     with c1:
         metric("Active courses", sum(1 for e in entries if scheduler.course_status(e) == "active"),
-               "%d total entries" % len(entries))
+               "%d total entries" % len(entries), icon="📋")
     with c2:
-        metric("Doses today", len(scheduler.day_plan(patient["id"])), "scheduled slots")
+        metric("Doses today", len(scheduler.day_plan(patient["id"])), "scheduled slots",
+               icon="💊", tone="amber")
     with c3:
-        metric("Taken (7 days)", summary["taken"], "%d missed" % summary["missed"])
+        metric("Taken (7 days)", summary["taken"], "%d missed" % summary["missed"],
+               icon="✅", tone="mint")
     with c4:
         metric("Adherence (7 days)", "%s%%" % summary["adherence_percent"],
-               "of %d scheduled doses" % summary["scheduled"])
+               "of %d scheduled doses" % summary["scheduled"], icon="📈")
 
     tab_today, tab_upcoming, tab_history, tab_courses = st.tabs(
         ["Today", "Upcoming", "Adherence history", "Courses & reminders"]
@@ -49,12 +53,17 @@ def render(user, patient) -> None:
             c1, c2, c3 = st.columns([3.2, 1, 1])
             timing_note = ("" if slot["timing_specified"]
                            else " · clock time not specified in the prescription")
+            status_color = {"taken": "#10b981", "missed": "#e11d48"}.get(
+                str(slot["status"]).lower(), "#5c7383")
             c1.markdown(
-                "**%s** — %s<br><span style='font-size:0.82rem;color:#5b6b7b'>%s · %s%s · status: "
-                "<strong>%s</strong></span>"
-                % (slot["medication_name"], slot.get("dose") or "dose as prescribed",
-                   slot["dose_label"], slot.get("frequency_text") or "as written", timing_note,
-                   slot["status"]),
+                '<div class="mg-row" style="margin-bottom:4px">'
+                '<div class="t">💊 %s <span class="mg-pill">%s</span>'
+                '<span class="mg-badge" style="background:%s">%s</span></div>'
+                '<div class="s">%s · %s%s</div></div>'
+                % (esc(slot["medication_name"]), esc(slot["dose_label"]), status_color,
+                   esc(str(slot["status"]).title()),
+                   esc(slot.get("dose") or "dose as prescribed"),
+                   esc(slot.get("frequency_text") or "as written"), esc(timing_note)),
                 unsafe_allow_html=True,
             )
             key = "%d_%s_%d" % (slot["schedule_id"], slot["date"], slot["dose_index"])
@@ -68,7 +77,8 @@ def render(user, patient) -> None:
                 st.rerun()
         guidance = scheduler.timing_guidance_for_patient(patient["id"])
         if guidance:
-            st.markdown("**Food, alcohol and spacing rules for today's medicines**")
+            section("Food, alcohol and spacing rules for today's medicines",
+                    eyebrow="Practical guidance")
             for rule in guidance:
                 icon = {"food": "🍽️", "spacing": "⏱️", "avoid": "🚫"}.get(rule.get("rule_type"), "ℹ️")
                 st.markdown("- %s **%s** — %s _(%s)_"
@@ -77,7 +87,7 @@ def render(user, patient) -> None:
 
         reminders = scheduler.reminder_lines(patient["id"])
         if reminders:
-            st.markdown("**Reminders for today**")
+            section("Reminders for today", eyebrow="Checklist")
             for line in reminders:
                 st.markdown("- %s" % line)
 
@@ -99,7 +109,7 @@ def render(user, patient) -> None:
         history = summary["history"]
         if any(day["scheduled"] for day in history):
             st.bar_chart({day["date"][5:]: day["adherence_percent"] for day in history},
-                         height=240, color="#27a79b")
+                         height=240, color="#12a3b4")
         rows = [
             {"Date": pretty_date(day["date"]), "Scheduled": day["scheduled"],
              "Taken": day["taken"], "Missed": day["missed"], "Pending": day["pending"],

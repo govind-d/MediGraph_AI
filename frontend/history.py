@@ -12,7 +12,8 @@ from utils.helpers import pretty_date, pretty_datetime
 
 def render(user, patient) -> None:
     inject_css()
-    hero("Medication History", "Previous prescriptions, completed courses, reports and chats.")
+    hero("Medication History", "Previous prescriptions, completed courses, reports and chats.",
+         eyebrow="Care", icon="📚")
     if not require_patient(patient):
         footer()
         return

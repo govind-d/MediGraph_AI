@@ -1,0 +1,15 @@
+# Streamlit theme — keeps the native widgets in step with frontend/components.py CSS.
+[theme]
+base = "light"
+primaryColor = "#12a3b4"
+backgroundColor = "#fbfdfe"
+secondaryBackgroundColor = "#f5fafc"
+textColor = "#0f2537"
+font = "sans serif"
+
+[client]
+toolbarMode = "minimal"
+showErrorDetails = false
+
+[browser]
+gatherUsageStats = false

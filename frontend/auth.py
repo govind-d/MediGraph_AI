@@ -8,29 +8,58 @@ from frontend.components import disclaimer_box, footer, inject_css
 from utils.security import (log_info, sanitize_text, validate_email, validate_password,
                             validate_username)
 
+FEATURE_STEPS = (
+    ("📝", "Enter or scan the prescription",
+     "Type it in plain language, or upload a photo or PDF and confirm the transcription."),
+    ("🔬", "The parser structures every line",
+     "Medicine, strength, dose, frequency, duration and route — anything missing is flagged, "
+     "never guessed."),
+    ("🛡️", "Five safety checks run",
+     "Interactions, duplicate therapy, your allergies, your conditions and the dosage "
+     "arithmetic — each finding cites its source."),
+    ("💬", "Ask follow-up questions",
+     "A chatbot answers from retrieved, cited material only; it never diagnoses or prescribes."),
+)
+
 
 def render() -> None:
     inject_css()
-    left, right = st.columns([1.05, 1])
+    left, spacer, right = st.columns([1.12, 0.06, 0.92])
     with left:
         st.markdown(
-            '<div class="mg-hero"><h1>MediGraph AI</h1>'
-            '<p>From a handwritten script to a connected safety check.</p></div>',
+            '<div class="mg-hero" style="padding:30px 32px">'
+            '<div class="eyebrow">Prescription intelligence</div>'
+            '<h1>⚕️ MediGraph AI</h1>'
+            '<p>From a handwritten script to a connected safety check — parsed, mapped into a '
+            'medical knowledge graph, and checked against your own allergies and conditions.</p>'
+            '</div>',
             unsafe_allow_html=True,
         )
         st.markdown(
-            '<div class="mg-card"><h4>What this does</h4>'
-            "<p style='font-size:0.9rem;color:#1f2d3d'>Enter a prescription in plain language. "
-            "MediGraph AI structures it, normalises each medicine against an RxNorm-derived "
-            "dataset, maps it into a medical knowledge graph, checks interactions against your "
-            "recorded allergies and conditions, and explains every finding with its source. "
-            "An AI chatbot answers follow-up questions using only retrieved, cited material."
-            "</p></div>",
+            '<div class="mg-card">'
+            '<h4>How it works</h4>'
+            '<div style="display:grid;gap:12px;margin-top:4px">%s</div></div>'
+            % "".join(
+                '<div style="display:flex;gap:12px;align-items:flex-start">'
+                '<div style="flex:0 0 32px;width:32px;height:32px;border-radius:10px;'
+                'background:#f0fafc;border:1px solid #d9edf3;display:flex;align-items:center;'
+                'justify-content:center;font-size:.95rem">%s</div>'
+                '<div><div style="font-weight:650;font-size:.92rem;color:#0f2537">%s</div>'
+                '<div style="font-size:.85rem;color:#5c7383;line-height:1.5">%s</div></div></div>'
+                % step for step in FEATURE_STEPS
+            ),
             unsafe_allow_html=True,
         )
         disclaimer_box()
 
     with right:
+        st.markdown(
+            '<div style="font-size:1.28rem;font-weight:730;color:#0f2537;letter-spacing:-.02em;'
+            'margin:6px 0 2px">Welcome back</div>'
+            '<div style="font-size:.88rem;color:#5c7383;margin-bottom:14px">'
+            'Sign in to review a prescription, or create an account in a few seconds.</div>',
+            unsafe_allow_html=True,
+        )
         tab_login, tab_register = st.tabs(["Sign in", "Create an account"])
 
         with tab_login:

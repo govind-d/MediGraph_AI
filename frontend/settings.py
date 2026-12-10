@@ -6,16 +6,18 @@ import streamlit as st
 from backend import knowledge_graph, ocr, parser
 from database import models
 from database.db import count_rows_safe, init_db
-from frontend.components import card, esc, footer, hero, inject_css, source_mode_pill
+from frontend.components import (card, esc, footer, hero, inject_css, section,
+                                 source_mode_pill)
 from utils.config import DISCLAIMER, Config
 from utils.security import validate_password
 
 
 def render(user, patient) -> None:
     inject_css()
-    hero("Settings", "Data sources, integrations and account controls.")
+    hero("Settings", "Data sources, integrations and account controls.",
+         eyebrow="Account", icon="⚙️")
 
-    st.subheader("Where each answer comes from")
+    section("Where each answer comes from", eyebrow="Live status")
     rows = "".join(
         "<p style='font-size:0.9rem'><strong>%s:</strong> %s</p>" % (esc(k), esc(v))
         for k, v in Config.describe_sources().items()
@@ -41,7 +43,7 @@ def render(user, patient) -> None:
              + "".join("<p style='font-size:0.88rem'>%s: %s rows</p>" % (esc(k), v)
                        for k, v in counts.items()))
 
-    st.subheader("How to enable the optional live sources")
+    section("How to enable the optional live sources", eyebrow="Setup")
     with st.expander("RxNorm (medication identification) — free, no API key"):
         st.markdown(
             "RxNorm is served by the US National Library of Medicine's RxNav API and needs no key.\n\n"
@@ -109,7 +111,7 @@ Images are only sent to it when you tick the consent box on the upload.
         )
 
     st.divider()
-    st.subheader("Account")
+    section("Account", eyebrow="You")
     c1, c2 = st.columns(2)
     with c1:
         with st.form("change_password"):
@@ -136,7 +138,7 @@ Images are only sent to it when you tick the consent box on the upload.
             st.rerun()
 
     st.divider()
-    st.subheader("Data controls")
+    section("Data controls", eyebrow="Privacy")
     c1, c2 = st.columns(2)
     with c1:
         if st.button("Re-seed reference datasets"):

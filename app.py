@@ -13,6 +13,8 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
+from html import escape as html_escape  # noqa: E402
+
 from database.db import init_db  # noqa: E402  (after set_page_config)
 from database import models  # noqa: E402
 from frontend import auth, chatbot, dashboard, history, prescription, profiles, schedule, settings  # noqa: E402
@@ -44,6 +46,14 @@ PAGE_ICONS = {
     "Settings": "⚙️",
 }
 
+# Sidebar navigation, grouped so the nine pages read as four short lists.
+NAV_GROUPS = [
+    ("Overview", ["Dashboard", "Patient Profiles"]),
+    ("Prescription", ["Enter Prescription", "Prescription Analysis", "Drug Interaction Report"]),
+    ("Care", ["AI Medical Chatbot", "Medication Schedule", "Medication History"]),
+    ("Account", ["Settings"]),
+]
+
 
 @st.cache_resource
 def bootstrap():
@@ -66,18 +76,30 @@ def current_patient(user):
 def sidebar(user, patient, profiles_list) -> str:
     with st.sidebar:
         st.markdown(
-            "<div style='padding:6px 0 10px 0'>"
-            "<div style='font-size:1.25rem;font-weight:700;color:#15657f'>⚕️ MediGraph AI</div>"
-            "<div style='font-size:0.78rem;color:#5b6b7b'>Prescription intelligence</div></div>",
+            '<div class="mg-brand"><div class="mark">⚕️</div>'
+            '<div><div class="name">MediGraph AI</div>'
+            '<div class="tag">Prescription intelligence</div></div></div>',
             unsafe_allow_html=True,
         )
+
         if profiles_list:
+            if patient:
+                age = patient.get("age")
+                st.markdown(
+                    '<div class="mg-sidecard"><div class="who">%s</div>'
+                    '<div class="meta">%s · %s</div></div>'
+                    % (html_escape(patient["name"]),
+                       html_escape(patient.get("relationship") or "self"),
+                       ("age %s" % age) if age is not None else "age not recorded"),
+                    unsafe_allow_html=True,
+                )
             names = {"%s (%s)" % (p["name"], p.get("relationship") or "-"): p["id"]
                      for p in profiles_list}
             labels = list(names.keys())
             index = next((i for i, label in enumerate(labels)
                           if names[label] == (patient or {}).get("id")), 0)
-            selected = st.selectbox("Patient profile", labels, index=index)
+            selected = st.selectbox("Switch profile", labels, index=index,
+                                    label_visibility="collapsed" if len(labels) == 1 else "visible")
             if names[selected] != st.session_state.get("patient_id"):
                 st.session_state.patient_id = names[selected]
                 st.session_state.pop("analysis", None)
@@ -87,24 +109,32 @@ def sidebar(user, patient, profiles_list) -> str:
 
         st.markdown("---")
         current = st.session_state.get("page", "Dashboard")
-        for page in PAGES:
-            if st.button("%s  %s" % (PAGE_ICONS[page], page), key="nav_%s" % page,
-                         use_container_width=True,
-                         type="primary" if page == current else "secondary"):
-                st.session_state.page = page
-                st.rerun()
+        for group, pages in NAV_GROUPS:
+            st.markdown('<div class="mg-navlabel">%s</div>' % group, unsafe_allow_html=True)
+            for page in pages:
+                if st.button("%s  %s" % (PAGE_ICONS[page], page), key="nav_%s" % page,
+                             use_container_width=True,
+                             type="primary" if page == current else "secondary"):
+                    st.session_state.page = page
+                    st.rerun()
 
         st.markdown("---")
-        st.caption("Signed in as **%s**" % user["username"])
-        if st.button("Sign out", use_container_width=True):
+        graph_live = bool(Config.USE_NEO4J)
+        llm_live = Config.llm_enabled()
+        st.markdown(
+            '<div class="mg-sidecard"><div class="who">%s</div>'
+            '<div class="meta">signed in</div>'
+            '<div><span class="mg-chip %s"><span class="dot"></span>Graph: %s</span>'
+            '<span class="mg-chip %s"><span class="dot"></span>Chatbot: %s</span></div></div>'
+            % (html_escape(user["username"]),
+               "" if graph_live else "local", "Neo4j" if graph_live else "local",
+               "" if llm_live else "local", "LLM" if llm_live else "extractive"),
+            unsafe_allow_html=True,
+        )
+        if st.button("Sign out", use_container_width=True, key="nav_signout"):
             for key in ("user", "patient_id", "analysis"):
                 st.session_state.pop(key, None)
             st.rerun()
-        st.caption(
-            "Graph: %s · Chatbot: %s"
-            % ("Neo4j" if Config.USE_NEO4J else "local",
-               "LLM" if Config.llm_enabled() else "extractive")
-        )
     return st.session_state.get("page", "Dashboard")
 
 

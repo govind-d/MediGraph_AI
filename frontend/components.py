@@ -10,80 +10,342 @@ from utils.helpers import SEVERITY_COLOR, SEVERITY_ICON, SEVERITY_LABEL, SEVERIT
 
 THEME_CSS = """
 <style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
   :root {
-    --mg-primary: #15657f;
-    --mg-accent: #2b8ca8;
-    --mg-teal: #27a79b;
-    --mg-ink: #1f2d3d;
-    --mg-muted: #5b6b7b;
-    --mg-line: #dce9ee;
-    --mg-bg-soft: #f4f9fb;
+    --mg-ink:        #0f2537;
+    --mg-primary:    #0d6e8c;
+    --mg-primary-dk: #0a5570;
+    --mg-accent:     #12a3b4;
+    --mg-mint:       #10b981;
+    --mg-amber:      #f59e0b;
+    --mg-rose:       #e11d48;
+    --mg-muted:      #5c7383;
+    --mg-line:       #e3eef3;
+    --mg-line-soft:  #eef6f9;
+    --mg-soft:       #f5fafc;
+    --mg-shadow:     0 1px 2px rgba(15,37,55,.04), 0 8px 24px rgba(15,37,55,.06);
+    --mg-shadow-lg:  0 2px 4px rgba(15,37,55,.04), 0 18px 44px rgba(15,37,55,.10);
+    --mg-r:          16px;
   }
-  .stApp { background: #ffffff; }
+  /* ---------- canvas ---------- */
+  html, body, .stApp {
+    font-family: 'Inter', -apple-system, 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .stApp { background: #fbfdfe; color: var(--mg-ink); }
+  header[data-testid="stHeader"] { background: transparent; height: 0; }
+  #MainMenu, footer, [data-testid="stDecoration"] { display: none; }
+  div.block-container { padding-top: 2.1rem; padding-bottom: 3rem; max-width: 1320px; }
+  h1, h2, h3, h4 { color: var(--mg-ink); font-weight: 700; letter-spacing: -0.018em; }
+  h2 { font-size: 1.35rem; margin-top: .4rem; }
+  h3 { font-size: 1.12rem; }
+  p, li, label, .stMarkdown { color: #26404f; }
+  a { color: var(--mg-primary); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  hr { border-color: var(--mg-line); }
+  /* ---------- sidebar ---------- */
   section[data-testid="stSidebar"] {
-    background: linear-gradient(180deg, #f3fafc 0%, #ffffff 100%);
-    border-right: 1px solid var(--mg-line);
+    background: linear-gradient(195deg, #0c4254 0%, #0d2d3f 58%, #0f2537 100%);
+    border-right: none;
+    box-shadow: 4px 0 28px rgba(15,37,55,.12);
   }
-  h1, h2, h3 { color: var(--mg-primary); font-weight: 650; letter-spacing: -0.01em; }
+  section[data-testid="stSidebar"] * { color: #e4f2f6; }
+  section[data-testid="stSidebar"] div.block-container { padding-top: 1.1rem; }
+  section[data-testid="stSidebar"] hr {
+    border-color: rgba(255,255,255,.11); margin: .85rem 0;
+  }
+  section[data-testid="stSidebar"] label {
+    color: #9ec6d3 !important; font-size: .74rem !important; font-weight: 600;
+    text-transform: uppercase; letter-spacing: .07em;
+  }
+  section[data-testid="stSidebar"] [data-testid="stSelectbox"] > div > div,
+  section[data-testid="stSidebar"] [data-baseweb="select"] > div,
+  section[data-testid="stSidebar"] [data-baseweb="input"],
+  section[data-testid="stSidebar"] [data-baseweb="select"] div[role="combobox"] {
+    background: rgba(255,255,255,.08) !important; border-color: rgba(255,255,255,.18) !important;
+    border-radius: 11px;
+  }
+  section[data-testid="stSidebar"] [data-testid="stSelectbox"] *,
+  section[data-testid="stSidebar"] [data-baseweb="select"] *,
+  section[data-testid="stSidebar"] [data-baseweb="select"] input { color: #eaf6f9 !important; }
+  section[data-testid="stSidebar"] [data-testid="stSelectbox"] input::placeholder { color: #8fb6c4 !important; }
+  section[data-testid="stSidebar"] [data-baseweb="select"] svg { fill: #9ec6d3; }
+  section[data-testid="stSidebar"] [data-testid="stCaptionContainer"],
+  section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] * {
+    color: #8fb6c4 !important; font-size: .76rem;
+  }
+  /* navigation rows */
+  section[data-testid="stSidebar"] .stButton > button {
+    background: transparent; border: 1px solid transparent; color: #cfe6ed;
+    justify-content: flex-start; text-align: left; font-weight: 500;
+    padding: .52rem .7rem; border-radius: 11px; box-shadow: none;
+    transition: background .14s ease, color .14s ease, transform .14s ease;
+  }
+  section[data-testid="stSidebar"] .stButton > button[kind="secondary"],
+  section[data-testid="stSidebar"] .stButton > button[data-testid="stBaseButton-secondary"] {
+    background: transparent; color: #cfe6ed; border-color: transparent; box-shadow: none;
+  }
+  section[data-testid="stSidebar"] .stButton > button:hover,
+  section[data-testid="stSidebar"] .stButton > button[kind="secondary"]:hover {
+    background: rgba(255,255,255,.09); color: #ffffff; border-color: transparent;
+    transform: none;
+  }
+  section[data-testid="stSidebar"] .stButton > button[kind="primary"] {
+    background: linear-gradient(100deg, var(--mg-accent), #0d8ea0);
+    color: #ffffff; font-weight: 650;
+    box-shadow: 0 6px 18px rgba(18,163,180,.32);
+  }
+  .mg-brand { display: flex; align-items: center; gap: 11px; padding: 2px 2px 14px; }
+  .mg-brand .mark {
+    width: 40px; height: 40px; border-radius: 12px; flex: 0 0 40px;
+    background: linear-gradient(135deg, var(--mg-accent), #0a7f93);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.16rem; box-shadow: 0 6px 16px rgba(18,163,180,.36);
+  }
+  .mg-brand .name { font-size: 1.07rem; font-weight: 750; color: #fff; line-height: 1.1; }
+  .mg-brand .tag { font-size: .72rem; color: #8fb6c4; letter-spacing: .02em; }
+  .mg-navlabel {
+    font-size: .68rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+    color: #7ba7b7; margin: 6px 0 4px 4px;
+  }
+  .mg-sidecard {
+    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1);
+    border-radius: 13px; padding: 10px 12px; margin-bottom: 4px;
+  }
+  .mg-sidecard .who { font-size: .9rem; font-weight: 650; color: #fff; }
+  .mg-sidecard .meta { font-size: .74rem; color: #9ec6d3; }
+  .mg-chip {
+    display: inline-flex; align-items: center; gap: 5px; font-size: .7rem; font-weight: 600;
+    background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12);
+    color: #bfdde6; border-radius: 999px; padding: 3px 9px; margin: 4px 4px 0 0;
+  }
+  .mg-chip .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--mg-mint); }
+  .mg-chip.local .dot { background: var(--mg-amber); }
+  /* ---------- hero ---------- */
   .mg-hero {
-    background: linear-gradient(120deg, #15657f 0%, #2b8ca8 55%, #27a79b 100%);
-    color: #fff; padding: 22px 26px; border-radius: 18px; margin-bottom: 18px;
-    box-shadow: 0 10px 28px rgba(21,101,127,0.18);
+    position: relative; overflow: hidden; color: #fff;
+    background: linear-gradient(118deg, #0a5570 0%, #0d6e8c 46%, #12a3b4 100%);
+    padding: 26px 30px; border-radius: 20px; margin-bottom: 20px;
+    box-shadow: 0 14px 38px rgba(13,110,140,.26);
   }
-  .mg-hero h1 { color: #fff; margin: 0 0 4px 0; font-size: 1.6rem; }
-  .mg-hero p { margin: 0; opacity: 0.92; font-size: 0.95rem; }
+  .mg-hero::after {
+    content: ""; position: absolute; right: -60px; top: -90px; width: 290px; height: 290px;
+    z-index: 0; pointer-events: none;
+    border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.17), transparent 68%);
+  }
+  .mg-hero > * { position: relative; z-index: 1; }
+  .mg-hero .eyebrow {
+    font-size: .7rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+    color: rgba(255,255,255,.76); margin-bottom: 7px;
+  }
+  .mg-hero h1 {
+    color: #fff; margin: 0; font-size: 1.72rem; font-weight: 780; letter-spacing: -0.028em;
+    display: flex; align-items: center; gap: 11px;
+  }
+  .mg-hero p, .mg-hero li, .mg-hero span { color: #ffffff; }
+  .mg-hero p { margin: 7px 0 0; color: rgba(255,255,255,.93); font-size: .95rem; max-width: 70ch; }
+  /* ---------- cards ---------- */
   .mg-card {
-    background: #fff; border: 1px solid var(--mg-line); border-radius: 16px;
-    padding: 18px 20px; margin-bottom: 14px; box-shadow: 0 2px 10px rgba(31,45,61,0.05);
+    background: #fff; border: 1px solid var(--mg-line); border-radius: var(--mg-r);
+    padding: 18px 20px; margin-bottom: 14px; box-shadow: var(--mg-shadow);
+    transition: box-shadow .18s ease, transform .18s ease, border-color .18s ease;
   }
-  .mg-card h4 { margin: 0 0 8px 0; color: var(--mg-primary); font-size: 1.02rem; }
+  .mg-card:hover { box-shadow: var(--mg-shadow-lg); border-color: #cfe4ec; }
+  .mg-card h4 {
+    margin: 0 0 9px; color: var(--mg-ink); font-size: 1rem; font-weight: 700;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .mg-row {
+    background: #fff; border: 1px solid var(--mg-line); border-radius: 13px;
+    padding: 12px 15px; margin-bottom: 9px; box-shadow: 0 1px 2px rgba(15,37,55,.03);
+    transition: border-color .16s ease, box-shadow .16s ease;
+  }
+  .mg-row:hover { border-color: #c9e0e9; box-shadow: var(--mg-shadow); }
+  .mg-row .t { font-weight: 650; font-size: .95rem; color: var(--mg-ink); }
+  .mg-row .s { font-size: .82rem; color: var(--mg-muted); margin-top: 3px; }
+  /* ---------- metric tiles ---------- */
   .mg-metric {
-    background: var(--mg-bg-soft); border: 1px solid var(--mg-line); border-radius: 16px;
-    padding: 16px 18px; height: 100%;
+    position: relative; overflow: hidden; background: #fff; height: 100%;
+    border: 1px solid var(--mg-line); border-radius: var(--mg-r);
+    padding: 16px 18px 15px; box-shadow: var(--mg-shadow);
+    transition: transform .18s ease, box-shadow .18s ease;
   }
-  .mg-metric .label { color: var(--mg-muted); font-size: 0.78rem; text-transform: uppercase;
-                      letter-spacing: 0.06em; margin-bottom: 6px; }
-  .mg-metric .value { color: var(--mg-primary); font-size: 1.9rem; font-weight: 700; line-height: 1; }
-  .mg-metric .hint { color: var(--mg-muted); font-size: 0.8rem; margin-top: 6px; }
+  .mg-metric:hover { transform: translateY(-2px); box-shadow: var(--mg-shadow-lg); }
+  .mg-metric::before {
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+    background: linear-gradient(180deg, var(--mg-accent), var(--mg-primary));
+  }
+  .mg-metric.mint::before  { background: linear-gradient(180deg,#34d399,var(--mg-mint)); }
+  .mg-metric.amber::before { background: linear-gradient(180deg,#fbbf24,var(--mg-amber)); }
+  .mg-metric.rose::before  { background: linear-gradient(180deg,#fb7185,var(--mg-rose)); }
+  .mg-metric .top {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .mg-metric .label {
+    color: var(--mg-muted); font-size: .73rem; font-weight: 650; text-transform: uppercase;
+    letter-spacing: .07em;
+  }
+  .mg-metric .ico {
+    font-size: .95rem; width: 28px; height: 28px; border-radius: 9px; flex: 0 0 28px;
+    background: var(--mg-soft); display: flex; align-items: center; justify-content: center;
+  }
+  .mg-metric .value {
+    color: var(--mg-ink); font-size: 2rem; font-weight: 780; line-height: 1.1; margin-top: 8px;
+    letter-spacing: -0.03em;
+  }
+  .mg-metric .hint { color: var(--mg-muted); font-size: .79rem; margin-top: 5px; }
+  /* ---------- section heading ---------- */
+  .mg-sec { margin: 22px 0 12px; }
+  .mg-sec .eyebrow {
+    font-size: .68rem; font-weight: 700; letter-spacing: .13em; text-transform: uppercase;
+    color: var(--mg-accent);
+  }
+  .mg-sec .title {
+    font-size: 1.14rem; font-weight: 720; color: var(--mg-ink); letter-spacing: -0.02em;
+    margin-top: 2px;
+  }
+  .mg-sec .sub { font-size: .84rem; color: var(--mg-muted); margin-top: 3px; }
+  /* ---------- badges & pills ---------- */
   .mg-badge {
-    display: inline-block; padding: 3px 11px; border-radius: 999px; font-size: 0.76rem;
-    font-weight: 600; color: #fff; margin-right: 6px;
+    display: inline-block; padding: 3px 11px; border-radius: 999px; font-size: .75rem;
+    font-weight: 650; color: #fff; margin-right: 6px; letter-spacing: .005em;
   }
   .mg-pill {
-    display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.76rem;
-    background: var(--mg-bg-soft); border: 1px solid var(--mg-line); color: var(--mg-muted);
-    margin: 0 6px 6px 0;
+    display: inline-block; padding: 3px 11px; border-radius: 999px; font-size: .75rem;
+    background: var(--mg-soft); border: 1px solid var(--mg-line); color: var(--mg-muted);
+    margin: 0 6px 6px 0; font-weight: 550;
   }
-  .mg-finding { border-left: 5px solid var(--mg-accent); background: #fff;
-                border: 1px solid var(--mg-line); border-radius: 14px;
-                padding: 14px 18px; margin-bottom: 12px; }
-  .mg-finding h4 { margin: 0 0 6px 0; font-size: 1rem; }
-  .mg-finding p { margin: 4px 0; font-size: 0.9rem; color: var(--mg-ink); }
-  .mg-finding .src { font-size: 0.78rem; color: var(--mg-muted); margin-top: 8px; }
+  /* ---------- findings ---------- */
+  .mg-finding {
+    background: #fff; border: 1px solid var(--mg-line); border-left: 5px solid var(--mg-accent);
+    border-radius: 14px; padding: 15px 19px; margin-bottom: 12px; box-shadow: var(--mg-shadow);
+    transition: box-shadow .18s ease;
+  }
+  .mg-finding:hover { box-shadow: var(--mg-shadow-lg); }
+  .mg-finding h4 { margin: 8px 0 7px; font-size: 1.01rem; }
+  .mg-finding p { margin: 5px 0; font-size: .9rem; color: #26404f; line-height: 1.55; }
+  .mg-finding .src {
+    font-size: .78rem; color: var(--mg-muted); margin-top: 9px;
+    border-top: 1px dashed var(--mg-line); padding-top: 7px;
+  }
+  /* ---------- notices ---------- */
   .mg-disclaimer {
-    background: #fff8ea; border: 1px solid #f0d9ad; border-left: 5px solid #e08b2f;
-    border-radius: 12px; padding: 12px 16px; font-size: 0.86rem; color: #6b4e18;
-    margin-bottom: 14px;
+    background: linear-gradient(100deg,#fffaf0,#fff8ea); border: 1px solid #f3e0b8;
+    border-left: 5px solid var(--mg-amber); border-radius: 13px; padding: 13px 17px;
+    font-size: .86rem; color: #6b4e18; margin-bottom: 16px; line-height: 1.55;
   }
   .mg-emergency {
-    background: #fdeeee; border: 1px solid #f3c7c7; border-left: 5px solid #d64545;
-    border-radius: 12px; padding: 12px 16px; font-size: 0.86rem; color: #7d2525;
+    background: linear-gradient(100deg,#fff5f6,#fdeeee); border: 1px solid #f6cdd3;
+    border-left: 5px solid var(--mg-rose); border-radius: 13px; padding: 13px 17px;
+    font-size: .86rem; color: #8a1f36; line-height: 1.55;
   }
-  .mg-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-  .mg-table th { background: var(--mg-bg-soft); color: var(--mg-primary); text-align: left;
-                 padding: 8px 10px; border-bottom: 1px solid var(--mg-line); }
-  .mg-table td { padding: 8px 10px; border-bottom: 1px solid #eef5f8; vertical-align: top; }
+  /* ---------- table ---------- */
+  .mg-tablewrap {
+    border: 1px solid var(--mg-line); border-radius: 14px; overflow: hidden;
+    box-shadow: var(--mg-shadow); margin-bottom: 12px; background: #fff;
+  }
+  .mg-table { width: 100%; border-collapse: collapse; font-size: .86rem; }
+  .mg-table th {
+    background: var(--mg-soft); color: var(--mg-ink); text-align: left; padding: 10px 13px;
+    border-bottom: 1px solid var(--mg-line); font-weight: 680; font-size: .76rem;
+    text-transform: uppercase; letter-spacing: .05em; white-space: nowrap;
+  }
+  .mg-table td {
+    padding: 11px 13px; border-bottom: 1px solid var(--mg-line-soft); vertical-align: top;
+  }
+  .mg-table tr:last-child td { border-bottom: none; }
+  .mg-table tbody tr:hover td { background: #fafdfe; }
   .mg-missing { color: #b4701f; font-style: italic; }
+  /* ---------- widgets ---------- */
   .stButton > button {
-    border-radius: 10px; border: 1px solid var(--mg-accent); background: var(--mg-accent);
-    color: #fff; font-weight: 600; padding: 0.42rem 1.0rem;
+    border-radius: 11px; border: 1px solid var(--mg-accent); font-weight: 620;
+    padding: .46rem 1.05rem; background: var(--mg-accent); color: #fff;
+    box-shadow: 0 2px 8px rgba(18,163,180,.22);
+    transition: background .15s ease, transform .15s ease, box-shadow .15s ease;
   }
-  .stButton > button:hover { background: var(--mg-primary); border-color: var(--mg-primary); }
-  div[data-testid="stForm"] { border: 1px solid var(--mg-line); border-radius: 16px; padding: 16px; }
-  .mg-foot { color: var(--mg-muted); font-size: 0.78rem; margin-top: 26px;
-             border-top: 1px solid var(--mg-line); padding-top: 10px; }
-  @media (max-width: 760px) {
-    .mg-hero { padding: 16px; } .mg-metric .value { font-size: 1.5rem; }
+  .stButton > button:hover {
+    background: var(--mg-primary); border-color: var(--mg-primary); transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(13,110,140,.26);
+  }
+  .stButton > button[kind="secondary"] {
+    background: #fff; color: var(--mg-primary); border-color: var(--mg-line);
+    box-shadow: none;
+  }
+  .stButton > button[kind="secondary"]:hover {
+    background: var(--mg-soft); border-color: var(--mg-accent); color: var(--mg-primary-dk);
+  }
+  .stDownloadButton > button {
+    border-radius: 11px; font-weight: 620; background: #fff; color: var(--mg-primary);
+    border: 1px solid var(--mg-line);
+  }
+  .stDownloadButton > button:hover { border-color: var(--mg-accent); background: var(--mg-soft); }
+  div[data-testid="stForm"] {
+    border: 1px solid var(--mg-line); border-radius: var(--mg-r); padding: 20px;
+    background: #fff; box-shadow: var(--mg-shadow);
+  }
+  .stTextInput input, .stTextArea textarea, .stNumberInput input, .stDateInput input {
+    border-radius: 11px !important; border-color: var(--mg-line) !important;
+    background: #fff !important;
+  }
+  .stTextInput input:focus, .stTextArea textarea:focus {
+    border-color: var(--mg-accent) !important;
+    box-shadow: 0 0 0 3px rgba(18,163,180,.14) !important;
+  }
+  div.block-container [data-baseweb="select"] > div {
+    border-radius: 11px; border-color: var(--mg-line);
+  }
+  .stTabs [data-baseweb="tab-list"] {
+    gap: 4px; border-bottom: 1px solid var(--mg-line); padding-bottom: 0;
+  }
+  .stTabs [data-baseweb="tab"] {
+    height: 42px; padding: 0 16px; border-radius: 11px 11px 0 0; font-weight: 600;
+    font-size: .9rem; color: var(--mg-muted); background: transparent;
+  }
+  .stTabs [aria-selected="true"] {
+    color: var(--mg-primary) !important; background: var(--mg-soft);
+  }
+  .stTabs [data-baseweb="tab-highlight"] { background: var(--mg-accent); height: 3px; }
+  div[data-testid="stExpander"] {
+    border: 1px solid var(--mg-line); border-radius: 13px; box-shadow: var(--mg-shadow);
+    background: #fff; overflow: hidden;
+  }
+  div[data-testid="stExpander"] summary { font-weight: 620; font-size: .92rem; }
+  div[data-testid="stAlert"] { border-radius: 13px; border: none; }
+  [data-testid="stChatMessage"] {
+    background: #fff; border: 1px solid var(--mg-line); border-radius: 15px;
+    box-shadow: var(--mg-shadow); padding: 12px 15px; margin-bottom: 9px;
+  }
+  [data-testid="stFileUploaderDropzone"] {
+    border-radius: 14px; border: 1.6px dashed #bcd9e3; background: var(--mg-soft);
+    transition: border-color .16s ease, background .16s ease;
+  }
+  [data-testid="stFileUploaderDropzone"]:hover {
+    border-color: var(--mg-accent); background: #f0fafc;
+  }
+  div[data-testid="stProgress"] > div > div > div {
+    background: linear-gradient(90deg, var(--mg-accent), var(--mg-primary));
+  }
+  .stSlider [data-baseweb="slider"] div[role="slider"] { background: var(--mg-accent); }
+  /* ---------- footer ---------- */
+  .mg-foot {
+    color: var(--mg-muted); font-size: .78rem; margin-top: 34px;
+    border-top: 1px solid var(--mg-line); padding-top: 12px; line-height: 1.6;
+  }
+  /* ---------- motion ---------- */
+  @keyframes mgFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .mg-hero, .mg-card, .mg-metric, .mg-finding, .mg-row { animation: mgFade .3s ease both; }
+  @media (prefers-reduced-motion: reduce) {
+    .mg-hero, .mg-card, .mg-metric, .mg-finding, .mg-row { animation: none; }
+    .mg-card:hover, .mg-metric:hover, .stButton > button:hover { transform: none; }
+  }
+  /* ---------- small screens ---------- */
+  @media (max-width: 820px) {
+    div.block-container { padding-top: 1.3rem; padding-left: 1rem; padding-right: 1rem; }
+    .mg-hero { padding: 19px 20px; border-radius: 17px; }
+    .mg-hero h1 { font-size: 1.36rem; }
+    .mg-metric .value { font-size: 1.6rem; }
+    .mg-card { padding: 15px 16px; }
+    .mg-table th, .mg-table td { padding: 9px 10px; }
   }
 </style>
 """
@@ -97,19 +359,46 @@ def esc(value) -> str:
     return html.escape(str(value)) if value is not None else ""
 
 
-def hero(title: str, subtitle: str = "") -> None:
+def hero(title: str, subtitle: str = "", *, eyebrow: str = "", icon: str = "") -> None:
+    """Gradient page header with an optional eyebrow label and icon."""
+    bits = []
+    if eyebrow:
+        bits.append('<div class="eyebrow">%s</div>' % esc(eyebrow))
+    heading = "%s %s" % (icon, esc(title)) if icon else esc(title)
+    bits.append("<h1>%s</h1>" % heading)
+    if subtitle:
+        bits.append("<p>%s</p>" % esc(subtitle))
+    st.markdown('<div class="mg-hero">%s</div>' % "".join(bits), unsafe_allow_html=True)
+
+
+def section(title: str, subtitle: str = "", *, eyebrow: str = "") -> None:
+    """Section heading used in place of st.subheader for a tighter look."""
+    bits = []
+    if eyebrow:
+        bits.append('<div class="eyebrow">%s</div>' % esc(eyebrow))
+    bits.append('<div class="title">%s</div>' % esc(title))
+    if subtitle:
+        bits.append('<div class="sub">%s</div>' % esc(subtitle))
+    st.markdown('<div class="mg-sec">%s</div>' % "".join(bits), unsafe_allow_html=True)
+
+
+def metric(label: str, value, hint: str = "", *, icon: str = "", tone: str = "") -> None:
+    """Stat tile. `tone` is "", "mint", "amber" or "rose" for the accent bar."""
+    tone_class = (" %s" % tone) if tone in ("mint", "amber", "rose") else ""
+    icon_html = '<div class="ico">%s</div>' % icon if icon else ""
     st.markdown(
-        '<div class="mg-hero"><h1>%s</h1><p>%s</p></div>' % (esc(title), esc(subtitle)),
+        '<div class="mg-metric%s"><div class="top"><div class="label">%s</div>%s</div>'
+        '<div class="value">%s</div><div class="hint">%s</div></div>'
+        % (tone_class, esc(label), icon_html, esc(value), esc(hint)),
         unsafe_allow_html=True,
     )
 
 
-def metric(label: str, value, hint: str = "") -> None:
-    st.markdown(
-        '<div class="mg-metric"><div class="label">%s</div><div class="value">%s</div>'
-        '<div class="hint">%s</div></div>' % (esc(label), esc(value), esc(hint)),
-        unsafe_allow_html=True,
-    )
+def row(title_html: str, sub_html: str = "") -> None:
+    """Compact list row used for doses, prescriptions and reports."""
+    sub = '<div class="s">%s</div>' % sub_html if sub_html else ""
+    st.markdown('<div class="mg-row"><div class="t">%s</div>%s</div>' % (title_html, sub),
+                unsafe_allow_html=True)
 
 
 def severity_badge(severity: str, *, tier: bool = True) -> str:
@@ -185,10 +474,20 @@ def parsed_table(items) -> None:
                 cells.append(esc(value))
             else:
                 cells.append('<span class="mg-missing">not stated — verify</span>')
-        cells.append("%d%%" % round(100 * float(item.get("confidence") or 0)))
+        confidence = round(100 * float(item.get("confidence") or 0))
+        bar_color = "#10b981" if confidence >= 80 else "#f59e0b" if confidence >= 55 else "#e11d48"
+        cells.append(
+            '<span style="display:inline-flex;align-items:center;gap:7px;white-space:nowrap">'
+            '<span style="width:38px;height:6px;border-radius:999px;background:#eef6f9;'
+            'display:inline-block;position:relative;overflow:hidden">'
+            '<span style="position:absolute;inset:0;width:%d%%;background:%s"></span></span>'
+            '<span style="font-weight:600;font-size:.82rem">%d%%</span></span>'
+            % (confidence, bar_color, confidence)
+        )
         rows.append("<tr>%s</tr>" % "".join("<td>%s</td>" % c for c in cells))
     st.markdown(
-        '<table class="mg-table"><tr>%s</tr>%s</table>'
+        '<div class="mg-tablewrap"><table class="mg-table"><thead><tr>%s</tr></thead>'
+        '<tbody>%s</tbody></table></div>'
         % ("".join("<th>%s</th>" % h for h in header), "".join(rows)),
         unsafe_allow_html=True,
     )
@@ -210,26 +509,35 @@ def graph_figure(payload, height: int = 460):
         import plotly.graph_objects as go  # type: ignore
 
         edge_x, edge_y = [], []
+        danger_x, danger_y = [], []
         for edge in edges:
             if edge["source"] not in positions or edge["target"] not in positions:
                 continue
             x0, y0 = positions[edge["source"]]
             x1, y1 = positions[edge["target"]]
-            edge_x += [x0, x1, None]
-            edge_y += [y0, y1, None]
+            if edge.get("rel") in ("CONTRAINDICATED_WITH", "INTERACTS_WITH"):
+                danger_x += [x0, x1, None]
+                danger_y += [y0, y1, None]
+            else:
+                edge_x += [x0, x1, None]
+                edge_y += [y0, y1, None]
         fig = go.Figure()
         fig.add_trace(go.Scatter(x=edge_x, y=edge_y, mode="lines",
-                                 line=dict(color="#c3d8e0", width=1.3), hoverinfo="skip"))
+                                 line=dict(color="#cfe0e8", width=1.3), hoverinfo="skip"))
+        fig.add_trace(go.Scatter(x=danger_x, y=danger_y, mode="lines",
+                                 line=dict(color="#f0a6b4", width=2.1, dash="dot"),
+                                 hoverinfo="skip"))
         fig.add_trace(go.Scatter(
             x=[positions[n["id"]][0] for n in nodes if n["id"] in positions],
             y=[positions[n["id"]][1] for n in nodes if n["id"] in positions],
             mode="markers+text",
             text=[n["name"] for n in nodes if n["id"] in positions],
             textposition="top center",
-            textfont=dict(size=11, color="#1f2d3d"),
-            marker=dict(size=[26 if n["label"] == "Patient" else 18 for n in nodes if n["id"] in positions],
-                        color=[n.get("color", "#2b8ca8") for n in nodes if n["id"] in positions],
-                        line=dict(color="#ffffff", width=2)),
+            textfont=dict(size=11, color="#0f2537", family="Inter, sans-serif"),
+            marker=dict(size=[30 if n["label"] == "Patient" else 20 for n in nodes if n["id"] in positions],
+                        color=[n.get("color", "#12a3b4") for n in nodes if n["id"] in positions],
+                        line=dict(color="#ffffff", width=2.4),
+                        opacity=0.97),
             hovertext=["%s: %s" % (n["label"], n["name"]) for n in nodes if n["id"] in positions],
             hoverinfo="text",
         ))
@@ -240,7 +548,8 @@ def graph_figure(payload, height: int = 460):
         fig.update_layout(showlegend=False, height=height, margin=dict(l=10, r=10, t=10, b=10),
                           xaxis=dict(visible=False, range=[min(xs) - padx, max(xs) + padx]),
                           yaxis=dict(visible=False, range=[min(ys) - pady, max(ys) + pady]),
-                          plot_bgcolor="#ffffff", paper_bgcolor="#ffffff")
+                          plot_bgcolor="#ffffff", paper_bgcolor="#ffffff",
+                          hoverlabel=dict(bgcolor="#0f2537", font=dict(color="#fff", size=12)))
         st.plotly_chart(fig, use_container_width=True)
         return
     except Exception:
@@ -286,23 +595,23 @@ def _svg_graph(nodes, edges, positions, height):
         return pad + (y - miny) / ((maxy - miny) or 1) * (height - 2 * pad)
 
     parts = ['<svg viewBox="0 0 %d %d" width="100%%" style="background:#fff;border:1px solid '
-             '#dce9ee;border-radius:14px">' % (width, height)]
+             '#e3eef3;border-radius:14px">' % (width, height)]
     for edge in edges:
         if edge["source"] not in positions or edge["target"] not in positions:
             continue
         x1, y1 = positions[edge["source"]]
         x2, y2 = positions[edge["target"]]
-        color = "#d64545" if edge.get("rel") == "CONTRAINDICATED_WITH" else "#c3d8e0"
-        parts.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="1.4"/>'
+        color = "#e11d48" if edge.get("rel") == "CONTRAINDICATED_WITH" else "#cfe0e8"
+        parts.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="1.5"/>'
                      % (sx(x1), sy(y1), sx(x2), sy(y2), color))
     for node in nodes:
         if node["id"] not in positions:
             continue
         x, y = positions[node["id"]]
         r = 13 if node["label"] == "Patient" else 9
-        parts.append('<circle cx="%.1f" cy="%.1f" r="%d" fill="%s" stroke="#fff" stroke-width="2"/>'
-                     % (sx(x), sy(y), r, node.get("color", "#2b8ca8")))
-        parts.append('<text x="%.1f" y="%.1f" font-size="11" fill="#1f2d3d" text-anchor="middle">%s</text>'
+        parts.append('<circle cx="%.1f" cy="%.1f" r="%d" fill="%s" stroke="#fff" stroke-width="2.4"/>'
+                     % (sx(x), sy(y), r, node.get("color", "#12a3b4")))
+        parts.append('<text x="%.1f" y="%.1f" font-size="11" fill="#0f2537" text-anchor="middle">%s</text>'
                      % (sx(x), sy(y) - r - 5, esc(node["name"])[:26]))
     parts.append("</svg>")
     return "".join(parts)

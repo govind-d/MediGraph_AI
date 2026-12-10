@@ -6,7 +6,7 @@ import streamlit as st
 from backend import pipeline, rag_engine
 from database import models
 from frontend.components import (disclaimer_box, esc, footer, hero, inject_css, require_patient,
-                                 source_mode_pill)
+                                 section, source_mode_pill)
 from utils.config import Config
 from utils.security import sanitize_text
 
@@ -14,7 +14,8 @@ from utils.security import sanitize_text
 def render(user, patient) -> None:
     inject_css()
     hero("AI Medical Chatbot",
-         "Answers are built from your prescription records and a cited reference library.")
+         "Answers are built from your prescription records and a cited reference library.",
+         eyebrow="Care", icon="💬")
     disclaimer_box()
     if not require_patient(patient):
         footer()
@@ -28,15 +29,19 @@ def render(user, patient) -> None:
         graph_payload=(outcome.get("graph") or {}).get("payload"),
     )
 
-    c1, c2 = st.columns([1, 1])
-    with c1:
-        source_mode_pill("Generation: %s" % ("LLM (%s)" % Config.LLM_PROVIDER
-                                             if Config.llm_enabled() else "extractive (no LLM key)"))
-    with c2:
-        source_mode_pill("Context documents: %d" % len(rag_engine.build_corpus(context)))
-
-    st.caption("The chatbot does not diagnose conditions and will not tell you to start, stop or "
-               "change a medicine. Those questions are redirected to your prescriber.")
+    st.markdown(
+        '<div class="mg-card" style="padding:14px 18px">'
+        '<div>%s%s</div>'
+        '<div style="font-size:.84rem;color:#5c7383;margin-top:8px;line-height:1.55">'
+        '🔒 The chatbot does not diagnose conditions and will not tell you to start, stop or '
+        'change a medicine. Those questions are redirected to your prescriber.</div></div>'
+        % ('<span class="mg-pill">Generation: %s</span>'
+           % esc("LLM (%s)" % Config.LLM_PROVIDER if Config.llm_enabled()
+                 else "extractive (no LLM key)"),
+           '<span class="mg-pill">Context documents: %d</span>'
+           % len(rag_engine.build_corpus(context))),
+        unsafe_allow_html=True,
+    )
 
     history = models.list_chat(user["id"], patient["id"], limit=60)
     for message in history:
@@ -47,7 +52,7 @@ def render(user, patient) -> None:
                     for source in message["sources"]:
                         _source_line(source)
 
-    st.markdown("**Suggested questions**")
+    section("Suggested questions", eyebrow="Start here")
     cols = st.columns(2)
     for i, question in enumerate(rag_engine.SUGGESTED_QUESTIONS):
         if cols[i % 2].button(question, key="sq_%d" % i, use_container_width=True):

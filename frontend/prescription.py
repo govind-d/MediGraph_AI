@@ -10,10 +10,10 @@ import streamlit as st
 from backend import knowledge_graph, ocr, parser, pipeline, safety_report
 from database import models
 from frontend.components import (card, disclaimer_box, emergency_box, esc, finding_card, footer,
-                                 graph_figure, hero, inject_css, parsed_table, require_patient,
-                                 severity_badge, source_mode_pill)
+                                 graph_figure, hero, inject_css, metric, parsed_table,
+                                 require_patient, section, severity_badge, source_mode_pill)
 from utils.config import DATA_DIR, Config
-from utils.helpers import SEVERITY_LABEL, pretty_datetime, severity_full
+from utils.helpers import SEVERITY_COLOR, SEVERITY_LABEL, pretty_datetime, severity_full
 from utils.security import sanitize_text
 
 
@@ -30,7 +30,8 @@ def _samples():
 def render_entry(user, patient) -> None:
     inject_css()
     hero("Enter Prescription",
-         "Type the instructions exactly as written. Nothing is inferred that the text does not say.")
+         "Type the instructions exactly as written. Nothing is inferred that the text does not say.",
+         eyebrow="Step 1 of 3", icon="📝")
     disclaimer_box()
     if not require_patient(patient):
         footer()
@@ -49,7 +50,9 @@ def render_entry(user, patient) -> None:
 def _render_text_entry(user, patient) -> None:
     samples = _samples()
     labels = ["(start from scratch)"] + ["%s" % s["label"] for s in samples]
-    choice = st.selectbox("Load a sample prescription (for testing)", labels)
+    choice = st.selectbox("Load a sample prescription (for testing)", labels,
+                          help="Ten worked examples covering interactions, allergies, dosage "
+                               "limits and missing details.")
     if choice != labels[0]:
         sample = samples[labels.index(choice) - 1]
         st.caption("Demonstrates: %s" % sample["demonstrates"])
@@ -94,7 +97,7 @@ def _render_text_entry(user, patient) -> None:
             key="ocr_confirm",
         )
 
-    if st.button("Analyse prescription", use_container_width=True):
+    if st.button("Analyse prescription", use_container_width=True, type="primary"):
         clean = sanitize_text(text, 8000)
         if not clean.strip():
             st.error("Enter the prescription text first.")
@@ -143,9 +146,13 @@ def _render_ocr_intake() -> None:
     status = ocr.engine_status()
 
     st.markdown(
-        "Upload a photo or scan of a prescription. MediGraph AI transcribes it, then you "
-        "**check and correct the text** before anything is analysed. Nothing is analysed "
-        "automatically from an image."
+        '<div class="mg-card" style="background:#f7fcfd">'
+        '<h4>📷 How scanning works</h4>'
+        '<p style="margin:0;font-size:.9rem;line-height:1.6">Upload a photo or scan of a '
+        'prescription. MediGraph AI transcribes it, then <strong>you check and correct the '
+        'text</strong> before anything is analysed. Nothing is ever analysed automatically '
+        'from an image.</p></div>',
+        unsafe_allow_html=True,
     )
 
     with st.expander("OCR engines on this machine", expanded=not status["any_available"]):
@@ -202,7 +209,7 @@ def _render_ocr_intake() -> None:
                     % (len(file_bytes) / 1024))
 
     with result_col:
-        if st.button("Transcribe this prescription", use_container_width=True):
+        if st.button("Transcribe this prescription", use_container_width=True, type="primary"):
             with st.spinner("Reading the image…"):
                 result = ocr.extract_text(
                     file_bytes, uploaded.name, engine=engine_id,
@@ -230,9 +237,9 @@ def _render_ocr_intake() -> None:
         if result["notes"]:
             st.caption("Image preparation: %s." % "; ".join(result["notes"]))
 
-    st.markdown("#### Check and correct the transcription")
-    st.caption("Compare every line against the image above. Fix anything the scanner got wrong, "
-               "then send it to the analysis tab.")
+    section("Check and correct the transcription",
+            "Compare every line against the image above. Fix anything the scanner got wrong, "
+            "then send it to the analysis tab.", eyebrow="Required step")
     result = st.session_state.get("ocr_result")
     if not result or not result.get("ok"):
         return
@@ -247,7 +254,8 @@ def _render_ocr_intake() -> None:
         ))
 
     c1, c2 = st.columns([1.4, 1])
-    if c1.button("Use this text in the prescription form", use_container_width=True):
+    if c1.button("Use this text in the prescription form", use_container_width=True,
+                 type="primary"):
         st.session_state.rx_text = sanitize_text(edited, 8000)
         st.session_state.ocr_meta = {
             "engine": result["engine"],
@@ -267,7 +275,8 @@ def _render_ocr_intake() -> None:
 # --------------------------------------------------------------------------
 def render_analysis(user, patient) -> None:
     inject_css()
-    hero("Prescription Analysis", "Structured output, normalisation and the knowledge graph.")
+    hero("Prescription Analysis", "Structured output, normalisation and the knowledge graph.",
+         eyebrow="Step 2 of 3", icon="🔬")
     outcome = st.session_state.get("analysis")
     if not outcome or not outcome.get("items"):
         st.info("Analyse a prescription first (Enter Prescription), or open a saved one from "
@@ -278,30 +287,31 @@ def render_analysis(user, patient) -> None:
     items = outcome["items"]
     parse_info = outcome["parse"]["parser"]
 
-    st.subheader("Parsed prescription")
+    section("Parsed prescription", "Anything the text does not state is marked for verification, never filled in.", eyebrow="Extracted")
     parsed_table(items)
     for warning in outcome.get("warnings", []):
         st.warning(warning)
 
     c1, c2 = st.columns([1, 1])
     with c1:
-        st.subheader("Structured JSON")
+        section("Structured JSON", eyebrow="Machine readable")
         st.code(json.dumps(parser.to_simple_json(items), indent=2), language="json")
     with c2:
-        st.subheader("Medication identification")
+        section("Medication identification", eyebrow="Normalised")
         for item in items:
             st.markdown(
-                '<div class="mg-card" style="padding:12px 16px;margin-bottom:8px">'
-                "<strong>%s</strong><br>"
-                '<span style="font-size:0.84rem">Class: %s · RXCUI: %s</span><br>'
-                '<span style="font-size:0.84rem">Generally used for: %s</span><br>'
-                '<span style="font-size:0.78rem;color:#5b6b7b">Identified via: %s%s</span></div>'
+                '<div class="mg-row">'
+                '<div class="t">💊 %s</div>'
+                '<div style="margin:7px 0 2px"><span class="mg-pill">%s</span>'
+                '<span class="mg-pill">RXCUI %s</span></div>'
+                '<div class="s">Generally used for: %s</div>'
+                '<div class="s" style="font-size:.78rem">Identified via %s%s</div></div>'
                 % (esc(item.get("display_name") or item.get("medication")),
-                   esc(item.get("drug_class") or "not recorded"),
-                   esc(item.get("rxcui") or "not available"),
+                   esc(item.get("drug_class") or "class not recorded"),
+                   esc(item.get("rxcui") or "n/a"),
                    esc(item.get("common_uses") or "not recorded in the dataset"),
                    esc(item.get("normalization_source") or "unknown"),
-                   " (approximate name match — confirm spelling)"
+                   " · approximate name match, confirm spelling"
                    if item.get("match_method") == "fuzzy" else ""),
                 unsafe_allow_html=True,
             )
@@ -309,7 +319,7 @@ def render_analysis(user, patient) -> None:
         source_mode_pill("spaCy: %s" % parse_info.get("spacy"))
         source_mode_pill("LLM assist: %s" % ("on" if parse_info.get("llm_assist") else "off"))
 
-    st.subheader("Medical knowledge graph")
+    section("Medical knowledge graph", "Patient, medicines, classes and conflicts as a connected network.", eyebrow="Mapped")
     graph = outcome.get("graph") or {}
     if graph:
         stats = graph["stats"]
@@ -334,7 +344,8 @@ def render_analysis(user, patient) -> None:
 # --------------------------------------------------------------------------
 def render_report(user, patient) -> None:
     inject_css()
-    hero("Drug Interaction Report", "Every finding carries its source and its limitations.")
+    hero("Drug Interaction Report", "Every finding carries its source and its limitations.",
+         eyebrow="Step 3 of 3", icon="🛡️")
     outcome = st.session_state.get("analysis")
     if not outcome or not outcome.get("report"):
         st.info("Analyse a prescription first, or open a saved report from Medication History.")
@@ -346,21 +357,23 @@ def render_report(user, patient) -> None:
     counts = findings["counts"]
 
     st.markdown(
-        '<div class="mg-card"><h4>Summary</h4><p>%s</p>%s</div>'
-        % (esc(report["summary"]), severity_badge(findings["highest_severity"])),
+        '<div class="mg-card" style="border-left:5px solid %s">'
+        '<div style="margin-bottom:9px">%s</div>'
+        '<h4 style="margin:0 0 6px">Summary</h4>'
+        '<p style="font-size:.93rem;line-height:1.6;margin:0">%s</p></div>'
+        % (SEVERITY_COLOR.get(str(findings["highest_severity"]).lower(), "#888"),
+           severity_badge(findings["highest_severity"]), esc(report["summary"])),
         unsafe_allow_html=True,
     )
     c1, c2, c3, c4 = st.columns(4)
+    tones = {"high": "rose", "moderate": "amber", "informational": ""}
+    icons = {"high": "🔴", "moderate": "🟠", "informational": "🔵"}
     for col, key in zip((c1, c2, c3), ("high", "moderate", "informational")):
         with col:
-            st.markdown(
-                '<div class="mg-metric"><div class="label">%s</div><div class="value">%d</div></div>'
-                % (severity_full(key), counts.get(key, 0)), unsafe_allow_html=True)
+            metric(severity_full(key), counts.get(key, 0), icon=icons[key], tone=tones[key])
     with c4:
-        st.markdown(
-            '<div class="mg-metric"><div class="label">Pairs checked</div><div class="value">%d</div>'
-            '<div class="hint">%d medication(s)</div></div>'
-            % (len(findings["checked_pairs"]), len(outcome["items"])), unsafe_allow_html=True)
+        metric("Pairs checked", len(findings["checked_pairs"]),
+               "%d medication(s)" % len(outcome["items"]), icon="🔗", tone="mint")
 
     st.write("")
     dose_warnings = findings.get("dose_warnings") or []
@@ -475,7 +488,7 @@ def render_report(user, patient) -> None:
         emergency_box()
 
     st.divider()
-    st.subheader("Download the safety report")
+    section("Download the safety report", eyebrow="Export")
     c1, c2, c3 = st.columns(3)
     if c1.button("Generate PDF", use_container_width=True):
         result = safety_report.export_pdf(report)
